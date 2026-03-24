@@ -7,6 +7,7 @@ type Mono struct {
 	buf    []byte
 }
 
+// NewMono allocates a 1-bit framebuffer for the provided dimensions.
 func NewMono(width, height int, white bool) *Mono {
 	wb := width / 8
 	if width%8 != 0 {
@@ -21,10 +22,12 @@ func NewMono(width, height int, white bool) *Mono {
 	return &Mono{Width: width, Height: height, buf: buf}
 }
 
+// Bytes returns the raw packed framebuffer bytes.
 func (m *Mono) Bytes() []byte {
 	return m.buf
 }
 
+// Fill sets all pixels to white when true, or black when false.
 func (m *Mono) Fill(white bool) {
 	fill := byte(0x00)
 	if white {
@@ -35,6 +38,7 @@ func (m *Mono) Fill(white bool) {
 	}
 }
 
+// SetPixel sets one pixel to black when true, or white when false.
 func (m *Mono) SetPixel(x, y int, black bool) {
 	if x < 0 || y < 0 || x >= m.Width || y >= m.Height {
 		return

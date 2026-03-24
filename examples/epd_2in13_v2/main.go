@@ -3,11 +3,12 @@ package main
 import (
 	"log"
 
-	"github.com/waveshareteam/epd-go/pkg/dev/periphio"
-	"github.com/waveshareteam/epd-go/pkg/epd/epd2in13v2"
-	"github.com/waveshareteam/epd-go/pkg/paint"
+	"github.com/tommyblue/e-Paper-go/pkg/dev/periphio"
+	"github.com/tommyblue/e-Paper-go/pkg/epd/epd2in13v2"
+	"github.com/tommyblue/e-Paper-go/pkg/paint"
 )
 
+// main shows a basic full-refresh workflow for the 2.13in v2 panel.
 func main() {
 	hw := periphio.New(periphio.DefaultConfig)
 	if err := hw.Init(); err != nil {

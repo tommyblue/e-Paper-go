@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/waveshareteam/epd-go/pkg/dev"
+	"github.com/tommyblue/e-Paper-go/pkg/dev"
 )
 
 const (
@@ -54,6 +54,7 @@ type Driver struct {
 	busyTimeout time.Duration
 }
 
+// New builds a v2 panel driver bound to the provided hardware backend.
 func New(hw dev.Hardware) *Driver {
 	return &Driver{
 		hw:          hw,
@@ -61,6 +62,7 @@ func New(hw dev.Hardware) *Driver {
 	}
 }
 
+// Init configures panel registers for full or partial refresh mode.
 func (d *Driver) Init(mode uint8) error {
 	if err := d.reset(); err != nil {
 		return err
@@ -171,6 +173,7 @@ func (d *Driver) Init(mode uint8) error {
 	}
 }
 
+// Clear writes a full-white buffer to panel memory and refreshes the panel.
 func (d *Driver) Clear() error {
 	wb := widthBytes()
 	if err := d.sendCommand(0x24); err != nil {
@@ -186,6 +189,7 @@ func (d *Driver) Clear() error {
 	return d.turnOnDisplay()
 }
 
+// Display uploads a full framebuffer and performs a full refresh.
 func (d *Driver) Display(image []byte) error {
 	if err := validateImage(image); err != nil {
 		return err
@@ -199,6 +203,7 @@ func (d *Driver) Display(image []byte) error {
 	return d.turnOnDisplay()
 }
 
+// DisplayPartBaseImage sets both old and new image buffers for partial updates.
 func (d *Driver) DisplayPartBaseImage(image []byte) error {
 	if err := validateImage(image); err != nil {
 		return err
@@ -218,6 +223,7 @@ func (d *Driver) DisplayPartBaseImage(image []byte) error {
 	return d.turnOnDisplay()
 }
 
+// DisplayPart uploads a framebuffer and performs a partial refresh.
 func (d *Driver) DisplayPart(image []byte) error {
 	if err := validateImage(image); err != nil {
 		return err
@@ -231,6 +237,7 @@ func (d *Driver) DisplayPart(image []byte) error {
 	return d.turnOnDisplayPart()
 }
 
+// Sleep puts the panel into deep sleep mode.
 func (d *Driver) Sleep() error {
 	if err := d.sendCommand(0x22); err != nil {
 		return err
@@ -251,6 +258,7 @@ func (d *Driver) Sleep() error {
 	return nil
 }
 
+// reset toggles the reset pin to restart the controller.
 func (d *Driver) reset() error {
 	if err := d.hw.DigitalWrite(dev.PinRST, true); err != nil {
 		return err
@@ -267,6 +275,7 @@ func (d *Driver) reset() error {
 	return nil
 }
 
+// sendCommand transmits one command byte to the panel.
 func (d *Driver) sendCommand(cmd byte) error {
 	if err := d.hw.DigitalWrite(dev.PinDC, false); err != nil {
 		return err
@@ -280,6 +289,7 @@ func (d *Driver) sendCommand(cmd byte) error {
 	return d.hw.DigitalWrite(dev.PinCS, true)
 }
 
+// sendData transmits one data byte to the panel.
 func (d *Driver) sendData(data byte) error {
 	if err := d.hw.DigitalWrite(dev.PinDC, true); err != nil {
 		return err
@@ -293,6 +303,7 @@ func (d *Driver) sendData(data byte) error {
 	return d.hw.DigitalWrite(dev.PinCS, true)
 }
 
+// sendDataBytes transmits a data payload to the panel.
 func (d *Driver) sendDataBytes(data []byte) error {
 	if len(data) == 0 {
 		return nil
@@ -309,6 +320,7 @@ func (d *Driver) sendDataBytes(data []byte) error {
 	return d.hw.DigitalWrite(dev.PinCS, true)
 }
 
+// readBusy blocks until BUSY is released or timeout is reached.
 func (d *Driver) readBusy() error {
 	deadline := time.Now().Add(d.busyTimeout)
 	for {
@@ -326,6 +338,7 @@ func (d *Driver) readBusy() error {
 	}
 }
 
+// turnOnDisplay starts a full-refresh sequence and waits for completion.
 func (d *Driver) turnOnDisplay() error {
 	if err := d.sendCommand(0x22); err != nil {
 		return err
@@ -339,6 +352,7 @@ func (d *Driver) turnOnDisplay() error {
 	return d.readBusy()
 }
 
+// turnOnDisplayPart starts a partial-refresh sequence and waits for completion.
 func (d *Driver) turnOnDisplayPart() error {
 	if err := d.sendCommand(0x22); err != nil {
 		return err
@@ -352,6 +366,7 @@ func (d *Driver) turnOnDisplayPart() error {
 	return d.readBusy()
 }
 
+// widthBytes returns the number of packed bytes in one panel row.
 func widthBytes() int {
 	if Width%8 == 0 {
 		return Width / 8
@@ -359,10 +374,12 @@ func widthBytes() int {
 	return Width/8 + 1
 }
 
+// bufferSize returns the packed framebuffer size expected by this panel.
 func bufferSize() int {
 	return widthBytes() * Height
 }
 
+// validateImage checks whether an input framebuffer is large enough.
 func validateImage(image []byte) error {
 	need := bufferSize()
 	if len(image) < need {

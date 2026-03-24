@@ -45,6 +45,61 @@ sudo -E go run ./examples/epd_2in13_v4_partial
 sudo -E go run ./examples/epd_2in13_v4_landscape_quadrants
 ```
 
+## API Documentation
+
+This project is documented with standard GoDoc comments and can be explored with:
+
+```bash
+go doc github.com/tommyblue/e-Paper-go/pkg/dev
+go doc github.com/tommyblue/e-Paper-go/pkg/dev/periphio
+go doc github.com/tommyblue/e-Paper-go/pkg/paint
+go doc github.com/tommyblue/e-Paper-go/pkg/epd/epd2in13v2
+go doc github.com/tommyblue/e-Paper-go/pkg/epd/epd2in13v4
+```
+
+You can also browse package docs locally:
+
+```bash
+godoc -http=:6060
+# then open http://localhost:6060/pkg/github.com/tommyblue/e-Paper-go/
+```
+
+### Typical Usage (2.13in V4)
+
+```go
+package main
+
+import (
+	"log"
+
+	"github.com/tommyblue/e-Paper-go/pkg/dev/periphio"
+	"github.com/tommyblue/e-Paper-go/pkg/epd/epd2in13v4"
+	"github.com/tommyblue/e-Paper-go/pkg/paint"
+)
+
+func main() {
+	hw := periphio.New(periphio.DefaultConfig)
+	if err := hw.Init(); err != nil {
+		log.Fatal(err)
+	}
+	defer hw.Close()
+
+	d := epd2in13v4.New(hw)
+	if err := d.Init(); err != nil {
+		log.Fatal(err)
+	}
+
+	fb := paint.NewMono(epd2in13v4.Width, epd2in13v4.Height, true)
+	if err := d.Display(fb.Bytes()); err != nil {
+		log.Fatal(err)
+	}
+
+	if err := d.Sleep(); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
 ## Porting Additional Panels
 
 To add more panel drivers, mirror the pattern used by `pkg/epd/epd2in13v2`:

@@ -4,9 +4,9 @@ import (
 	"log"
 	"time"
 
-	"github.com/waveshareteam/epd-go/pkg/dev/periphio"
-	"github.com/waveshareteam/epd-go/pkg/epd/epd2in13v4"
-	"github.com/waveshareteam/epd-go/pkg/paint"
+	"github.com/tommyblue/e-Paper-go/pkg/dev/periphio"
+	"github.com/tommyblue/e-Paper-go/pkg/epd/epd2in13v4"
+	"github.com/tommyblue/e-Paper-go/pkg/paint"
 )
 
 var digits = [10][5]string{
@@ -22,6 +22,7 @@ var digits = [10][5]string{
 	{"111", "101", "111", "001", "111"}, // 9
 }
 
+// main demonstrates baseline + repeated partial updates on the v4 panel.
 func main() {
 	hw := periphio.New(periphio.DefaultConfig)
 	if err := hw.Init(); err != nil {
@@ -61,6 +62,7 @@ func main() {
 	}
 }
 
+// drawFrame renders a simple border around the panel area.
 func drawFrame(fb *paint.Mono) {
 	for x := 2; x < epd2in13v4.Width-2; x++ {
 		fb.SetPixel(x, 2, true)
@@ -72,12 +74,14 @@ func drawFrame(fb *paint.Mono) {
 	}
 }
 
+// drawLabel draws a horizontal separator-like label line.
 func drawLabel(fb *paint.Mono, x, y int) {
 	for i := 0; i < 120; i++ {
 		fb.SetPixel(x+i, y+8, true)
 	}
 }
 
+// clearCounterArea clears the region used by the numeric counter.
 func clearCounterArea(fb *paint.Mono, x, y int) {
 	for yy := 0; yy < 18; yy++ {
 		for xx := 0; xx < 40; xx++ {
@@ -86,6 +90,7 @@ func clearCounterArea(fb *paint.Mono, x, y int) {
 	}
 }
 
+// drawCounter draws a two-digit counter at the given location.
 func drawCounter(fb *paint.Mono, x, y, value int) {
 	tens := (value / 10) % 10
 	ones := value % 10
@@ -93,6 +98,7 @@ func drawCounter(fb *paint.Mono, x, y, value int) {
 	drawDigit(fb, x+16, y, ones, 3)
 }
 
+// drawDigit draws one scaled 3x5 bitmap digit.
 func drawDigit(fb *paint.Mono, x, y, digit, scale int) {
 	glyph := digits[digit]
 	for row := 0; row < 5; row++ {
@@ -109,6 +115,7 @@ func drawDigit(fb *paint.Mono, x, y, digit, scale int) {
 	}
 }
 
+// drawProgress draws a boxed horizontal progress bar.
 func drawProgress(fb *paint.Mono, x, y, width, value, max int) {
 	for i := 0; i < width; i++ {
 		fb.SetPixel(x+i, y, true)

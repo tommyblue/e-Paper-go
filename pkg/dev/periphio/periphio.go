@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/waveshareteam/epd-go/pkg/dev"
+	"github.com/tommyblue/e-Paper-go/pkg/dev"
 	"periph.io/x/conn/v3/gpio"
 	"periph.io/x/conn/v3/gpio/gpioreg"
 	"periph.io/x/conn/v3/physic"
@@ -43,10 +43,12 @@ type Device struct {
 	conn spi.Conn
 }
 
+// New creates a Device that can be initialized with Init.
 func New(cfg Config) *Device {
 	return &Device{cfg: cfg}
 }
 
+// Init initializes periph.io, configures pins, and opens SPI.
 func (d *Device) Init() error {
 	if _, err := host.Init(); err != nil {
 		return fmt.Errorf("periph host init: %w", err)
@@ -102,6 +104,7 @@ func (d *Device) Init() error {
 	return nil
 }
 
+// Close powers down control pins and closes the SPI port.
 func (d *Device) Close() error {
 	_ = d.DigitalWrite(dev.PinCS, false)
 	_ = d.DigitalWrite(dev.PinPWR, false)
@@ -116,6 +119,7 @@ func (d *Device) Close() error {
 	return nil
 }
 
+// DigitalWrite writes a logical level to one configured pin.
 func (d *Device) DigitalWrite(pin dev.Pin, value bool) error {
 	p, ok := d.pins[pin]
 	if !ok {
@@ -131,6 +135,7 @@ func (d *Device) DigitalWrite(pin dev.Pin, value bool) error {
 	return nil
 }
 
+// DigitalRead reads the current logical level from one configured pin.
 func (d *Device) DigitalRead(pin dev.Pin) (bool, error) {
 	p, ok := d.pins[pin]
 	if !ok {
@@ -139,10 +144,12 @@ func (d *Device) DigitalRead(pin dev.Pin) (bool, error) {
 	return p.Read() == gpio.High, nil
 }
 
+// SPIWriteByte writes one byte to the SPI connection.
 func (d *Device) SPIWriteByte(value byte) error {
 	return d.SPIWrite([]byte{value})
 }
 
+// SPIWrite writes a byte slice to the SPI connection.
 func (d *Device) SPIWrite(data []byte) error {
 	if d.conn == nil {
 		return fmt.Errorf("spi not initialized")
@@ -156,6 +163,7 @@ func (d *Device) SPIWrite(data []byte) error {
 	return nil
 }
 
+// DelayMs sleeps for the requested amount of milliseconds.
 func (d *Device) DelayMs(ms int) {
 	time.Sleep(time.Duration(ms) * time.Millisecond)
 }
